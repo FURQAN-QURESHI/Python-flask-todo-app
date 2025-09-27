@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Task Manager</h1>
+        
+        <!-- Add Task Form -->
+        <form action="/add" method="POST" class="add-form">
+            <input type="text" 
+                   name="title" 
+                   placeholder="What do you need to do?" 
+                   required 
+                   autofocus>
+            <button type="submit">Add Task</button>
+        </form>
+        
+        <!-- Task Statistics -->
+        <div class="stats">
+            {% set completed_count = tasks|selectattr('completed')|list|length %}
+            {% set total_count = tasks|length %}
+            <p>Total Tasks: {{ total_count }} | 
+               Completed: {{ completed_count }} | 
+               Pending: {{ total_count - completed_count }}</p>
+        </div>
+        
+        <!-- Task List -->
+        {% if tasks %}
+        <ul class="task-list">
+            {% for task in tasks %}
+            <li class="task-item {% if task['completed'] %}completed{% endif %}">
+                <div class="task-content">
+                    <span class="task-title">{{ task['title'] }}</span>
+                    <span class="task-date">{{ task['created_at'][:10] }}</span>
+                </div>
+                <div class="task-actions">
+                    <a href="/complete/{{ task['id'] }}" class="btn btn-complete">
+                        {% if task['completed'] %}↺ Undo{% else %}✓ Complete{% endif %}
+                    </a>
+                    <a href="/delete/{{ task['id'] }}" 
+                       class="btn btn-delete" 
+                       onclick="return confirm('Are you sure you want to delete this task?')">
+                        🗑 Delete
+                    </a>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state">
+            <p>No tasks yet! Add your first task above.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
